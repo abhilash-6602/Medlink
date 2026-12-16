@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Centralized user profile with role-based access and demo portal workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["patient", "doctor", "receptionist", "hospital_admin", "platform_admin"] },
+        "activeDemoRole": { "type": "string", "enum": ["patient", "doctor", "receptionist", "hospital_admin", "platform_admin"] },
+        "demoOrgId": { "type": "string", "maxLength": 128 },
+        "demoDoctorId": { "type": "string", "maxLength": 128 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "te", "hi"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "activeDemoRole", "demoOrgId", "demoDoctorId", "preferredLanguage", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Hospital or independent clinic organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "orgType": { "type": "string", "enum": ["hospital", "clinic"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "pinCode": { "type": "string", "pattern": "^[0-9]{6}$", "maxLength": 6 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "registrationNo": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "operatingHours": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "departments": { "type": "array" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "orgType", "city", "locality", "pinCode", "address", "phone", "registrationNo", "operatingHours", "departments", "verificationStatus", "isSyntheticDemo", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Configured medical department within a healthcare organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "description": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "organizationId", "name", "code", "description", "active", "isSyntheticDemo", "createdAt", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Medical practitioner assigned to a department and organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qualifications": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "registrationNo": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "specialization": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "consultationFee": { "type": "number" },
+        "avgConsultationMinutes": { "type": "integer" },
+        "experienceYears": { "type": "integer" },
+        "languages": { "type": "array" },
+        "availabilityStatus": { "type": "string", "enum": ["available", "in_consultation", "on_break", "delayed", "offline"] },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "organizationId", "departmentId", "name", "qualifications", "registrationNo", "specialization", "consultationFee", "avgConsultationMinutes", "experienceYears", "languages", "availabilityStatus", "isSyntheticDemo", "createdAt", "updatedAt"]
+    },
+    "DoctorSchedule": {
+      "title": "DoctorSchedule",
+      "description": "Doctor consultation hours, slot duration, and scheduled breaks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "endTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "breakStart": { "type": "string", "maxLength": 20 },
+        "breakEnd": { "type": "string", "maxLength": 20 },
+        "slotDurationMinutes": { "type": "integer" },
+        "slots": { "type": "array" },
+        "isSyntheticDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "doctorId", "organizationId", "startTime", "endTime", "breakStart", "breakEnd", "slotDurationMinutes", "slots", "isSyntheticDemo", "updatedAt"]
+    },
+    "DoctorQueue": {
+      "title": "DoctorQueue",
+      "description": "Real-time anonymous per-doctor daily queue state without patient PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "currentServingToken": { "type": "string", "maxLength": 32 },
+        "nextTokenSequence": { "type": "integer" },
+        "delayMinutes": { "type": "integer" },
+        "breakNote": { "type": "string", "maxLength": 160 },
+        "avgConsultationMinutes": { "type": "integer" },
+        "activeRemainingMinutes": { "type": "integer" },
+        "waitingTokens": { "type": "array" },
+        "isSyntheticDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "doctorId", "organizationId", "departmentId", "date", "status", "currentServingToken", "nextTokenSequence", "delayMinutes", "breakNote", "avgConsultationMinutes", "activeRemainingMinutes", "waitingTokens", "isSyntheticDemo", "updatedAt"]
+    },
+    "TokenRecord": {
+      "title": "TokenRecord",
+      "description": "Immutable sequential token record scoped to doctor and date queue.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "queueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "tokenNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "sequence": { "type": "integer" },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "queueId", "patientId", "organizationId", "departmentId", "doctorId", "date", "tokenNumber", "sequence", "isSyntheticDemo", "createdAt"]
+    },
+    "AppointmentSlot": {
+      "title": "AppointmentSlot",
+      "description": "Atomic slot lock document preventing duplicate slot allocation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "timeSlot": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "isBooked": { "type": "boolean" },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "doctorId", "organizationId", "date", "timeSlot", "isBooked", "appointmentId", "patientId", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Appointment record with immutable token number and dynamically recalculated queue state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "scheduledSlot": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "consultationMode": { "type": "string", "enum": ["in_person", "video"] },
+        "consultationFee": { "type": "number" },
+        "tokenNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "tokenSequence": { "type": "integer" },
+        "queuePosition": { "type": "integer" },
+        "patientsAhead": { "type": "integer" },
+        "estimatedWaitMinutes": { "type": "integer" },
+        "estimatedConsultTime": { "type": "string", "maxLength": 32 },
+        "recommendedArrivalWindow": { "type": "string", "maxLength": 48 },
+        "checkInStatus": { "type": "string", "enum": ["not_checked_in", "checked_in"] },
+        "status": { "type": "string", "enum": ["booked", "checked_in", "waiting", "called", "in_consultation", "completed", "cancelled", "rescheduled", "no_show"] },
+        "isWalkIn": { "type": "boolean" },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientId", "patientLabel", "organizationId", "departmentId", "doctorId", "date", "scheduledSlot", "consultationMode", "consultationFee", "tokenNumber", "tokenSequence", "queuePosition", "patientsAhead", "estimatedWaitMinutes", "estimatedConsultTime", "recommendedArrivalWindow", "checkInStatus", "status", "isWalkIn", "isSyntheticDemo", "createdAt", "updatedAt"]
+    },
+    "ConsultationRecord": {
+      "title": "ConsultationRecord",
+      "description": "Completed consultation duration record used to refine synthetic/live waiting-time averages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "durationMinutes": { "type": "integer" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "doctorId", "organizationId", "departmentId", "durationMinutes", "date", "isSyntheticDemo", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User-scoped in-app queue notification without confidential medical details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 280 },
+        "type": { "type": "string", "enum": ["booking", "queue_update", "approaching_turn", "delay", "cancellation", "reschedule"] },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "appointmentId", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable append-only audit record of manual queue modifications and staff operations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorRole", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated to the owner or platform admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "type": "object" },
+      "description": "Trusted platform admin registry."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Registered hospitals and clinics."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Medical departments configured per organization."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Assigned doctors and live availability status."
+    },
+    "/doctorSchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/DoctorSchedule" },
+      "description": "Doctor operating hours, slots, and break schedules."
+    },
+    "/queues/{queueId}": {
+      "schema": { "$ref": "#/entities/DoctorQueue" },
+      "description": "Anonymous live queue boards per doctor and date."
+    },
+    "/tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/TokenRecord" },
+      "description": "Sequential immutable digital tokens per queue scope."
+    },
+    "/appointmentSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/AppointmentSlot" },
+      "description": "Atomic slot lock documents preventing double-booking."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Booked and walk-in appointments with dynamic queue recalculation."
+    },
+    "/consultationRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ConsultationRecord" },
+      "description": "Completed consultation duration logs."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User-scoped in-app queue and booking notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only staff queue and admin audit trail."
+    }
+  }
+}

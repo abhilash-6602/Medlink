@@ -1,0 +1,102 @@
+/**
+ * Payload-First Security TDD Test Suite for MediBridge AI Firestore Rules
+ * Verifies the "Dirty Dozen" adversarial payloads against security invariants.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    id: 1,
+    name: 'Privilege Escalation on User Profile',
+    collection: 'users/attacker_uid',
+    operation: 'create',
+    payload: { uid: 'attacker_uid', role: 'platform_admin', activeDemoRole: 'patient' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Shadow Ghost Field Injection',
+    collection: 'organizations/org_new',
+    operation: 'create',
+    payload: { id: 'org_new', isVerified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Spoofed Appointment Owner',
+    collection: 'appointments/appt_spoof',
+    operation: 'create',
+    payload: { id: 'appt_spoof', patientId: 'victim_uid', isWalkIn: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Unverified Email Token Bypass',
+    collection: 'appointments/appt_unverified',
+    operation: 'create',
+    auth: { uid: 'u1', token: { email_verified: false } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: '1MB ID Poisoning',
+    collection: `appointments/${'a'.repeat(500)}`,
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Mutating Immutable Token Number',
+    collection: 'appointments/appt_1',
+    operation: 'update',
+    payload: { tokenNumber: 'KIMS-CAR-001' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Terminal State Re-opening',
+    collection: 'appointments/appt_completed',
+    operation: 'update',
+    payload: { status: 'waiting' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Cross-User PII Read',
+    collection: 'medicalRecords/victim_rec',
+    operation: 'get',
+    auth: { uid: 'attacker_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Blanket List Query Scraping',
+    collection: 'medicalRecords',
+    operation: 'list',
+    auth: { uid: 'attacker_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Forged Client Timestamp',
+    collection: 'appointments/appt_forged_time',
+    operation: 'create',
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Audit Log Tampering',
+    collection: 'auditLogs/log_1',
+    operation: 'update',
+    payload: { details: 'Tampered entry' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Type Poisoning on Whitelisted Update',
+    collection: 'appointments/appt_1',
+    operation: 'update',
+    payload: { status: 12345 },
+    expected: 'PERMISSION_DENIED',
+  },
+] as const;

@@ -1,0 +1,6 @@
+{
+  "name": "MediBridge AI",
+  "description": "Intelligent Hospital Appointment and Queue Management System with real-time Cloud Firestore synchronization, transparent waiting-time estimation, Hyderabad healthcare discovery, and multilingual Gemini administrative assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
